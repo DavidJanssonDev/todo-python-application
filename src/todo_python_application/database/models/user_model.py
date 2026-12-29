@@ -1,0 +1,13 @@
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from .base_model import BaseModel
+from .task_model import Task
+
+class User(BaseModel):
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    first_name: Mapped[str]
+    last_name: Mapped[str]
+
+    tasks: Mapped[list[Task]] = relationship(back_populates="owner")
