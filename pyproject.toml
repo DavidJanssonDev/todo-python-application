@@ -8,6 +8,7 @@ authors = [
 ]
 requires-python = ">=3.15"
 dependencies = [
+    "alembic>=1.20.1",
     "rich>=15.0.0",
     "sqlalchemy>=2.1.10",
 ]
@@ -15,6 +16,15 @@ dependencies = [
 [project.scripts]
 todo-python-application = "todo_python_application:main"
 
+[tool.pyright]
+typeCheckingMode = "strict"
+ignore = ["migrations"]
+
 [build-system]
 requires = ["uv_build>=0.14.0,<0.15.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
