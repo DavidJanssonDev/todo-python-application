@@ -19,6 +19,14 @@ class TaskRepository(Repository[Task]):
         query = select(Task).where(Task.is_deleted.is_(False)).order_by(Task.created_at)
         return list(self.session.scalars(query))
 
+    def list_for_owner(self, owner_id: int) -> list[Task]:
+        query = (
+            select(Task)
+            .where(Task.owner_id == owner_id, Task.is_deleted.is_(False))
+            .order_by(Task.created_at, Task.id)
+        )
+        return list(self.session.scalars(query))
+
     def remove(self, item: Task) -> None:
         item.is_deleted = True
         self.session.flush()
@@ -28,4 +36,7 @@ class TaskRepository(Repository[Task]):
         task.completed_at = datetime.now(UTC)
         self.session.flush()
 
-    
+    def reopen(self, task: Task, status: ProgressStatus) -> None:
+        task.status = status
+        task.completed_at = None
+        self.session.flush()

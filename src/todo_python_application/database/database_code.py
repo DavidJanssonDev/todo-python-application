@@ -1,24 +1,27 @@
 from sqlite3 import Connection
 from types import TracebackType
+
 from sqlalchemy import create_engine, Engine
 from sqlalchemy.orm import Session
 
-
+from .models import BaseModel
 from .repositories.database_repositories import Repositories
 
+
 class DatabaseCore:
-
-
-    def __init__(self, server_name: str) -> None:
+    def __init__(self, database_path: str = "todo_database.db") -> None:
 
         def _connector() -> Connection:
-                connection = Connection("todo_database.db")
-                connection.execute("PRAGMA foreign_keys=ON")
-                return connection
-        
-        self.engine: Engine = create_engine(server_name, creator=_connector)
+            connection = Connection(database_path)
+            connection.execute("PRAGMA foreign_keys=ON")
+            return connection
+
+        self.engine: Engine = create_engine("sqlite://", creator=_connector)
         self._session: Session | None = None
-        
+
+    def create_tables(self) -> None:
+        """Create the tables that do not exist yet."""
+        BaseModel.metadata.create_all(self.engine)
 
     def __enter__(self) -> Repositories:
         if self._session is not None:
@@ -27,10 +30,10 @@ class DatabaseCore:
         return Repositories(self._session)
 
     def __exit__(self, exc_type: type[BaseException] | None, exc_value: BaseException | None, traceback: TracebackType | None) -> None:
-    	if self._session is None:
-            return 
+        if self._session is None:
+            return
 
-        try: 
+        try:
             if exc_type is None:
                 self._session.commit()
             else:
@@ -38,6 +41,3 @@ class DatabaseCore:
         finally:
             self._session.close()
             self._session = None
-
-	
-            

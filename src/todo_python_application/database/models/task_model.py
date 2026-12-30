@@ -1,12 +1,15 @@
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import ForeignKey, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .base_model import BaseModel
 from .progress_status_enum import ProgressStatus
-from .user_model import User
-from .category_model import Category
+
+if TYPE_CHECKING:
+    from .category_model import Category
+    from .user_model import User
 
 class Task(BaseModel):
     __tablename__ = "tasks"
